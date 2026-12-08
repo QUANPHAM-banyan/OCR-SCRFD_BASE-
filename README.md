@@ -204,3 +204,4 @@ git branch -d feature/excel-report
 
 Repository hiện chưa khai báo bộ test tự động, tệp khóa dependency hoặc cấu hình đóng gói. Cần tạo các tệp này khi chốt môi trường triển khai để việc cài đặt có thể tái lập chính xác.
 
+# OCR-SCRFD_BASE-
