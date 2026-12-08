@@ -1,6 +1,18 @@
-# SCRFD OCR biển số xe
+# OCR biển số xe — mô hình phát hiện ký tự
 
-Dự án huấn luyện và chạy mô hình phát hiện từng ký tự trên biển số xe. Mô hình phân loại 36 lớp: chữ số `0–9` và chữ in hoa `A–Z`; các hộp ký tự được ghép thành chuỗi biển số sau bước phát hiện.
+Repository này giới thiệu mô-đun AI OCR biển số, được phát triển như một phần của dự án camera giao thông thuộc Bộ Công an Việt Nam. Phạm vi repository là mô hình nhận diện ký tự và pipeline xử lý ảnh; đây không phải toàn bộ hệ thống camera, truy vết hay xử phạt.
+
+Mô hình phát hiện từng ký tự trên biển số với 36 lớp (`0–9`, `A–Z`), sau đó ghép các ký tự thành chuỗi. Mục tiêu của repository là trình bày phần mô hình và quy trình kỹ thuật trong portfolio tuyển dụng.
+
+## Kết quả nổi bật
+
+| Hạng mục | Kết quả |
+| --- | --- |
+| Quy mô dữ liệu dự án | Khoảng 17.000 ảnh |
+| mAP@0.50:0.95 | 0.87 (cao nhất ghi nhận) |
+| mAP@0.50 | 0.99 |
+
+`mAP@0.50:0.95` là trung bình AP trên các ngưỡng IoU từ 0.50 đến 0.95. Đây là kết quả cao nhất ghi nhận trong quá trình đánh giá; tập train/validation/test và cấu hình đánh giá cụ thể không được công bố trong repository này. Thư mục `images/` chứa ảnh demo kiểm thử, không phải toàn bộ tập dữ liệu 17.000 ảnh.
 
 ## Chức năng
 
@@ -42,11 +54,9 @@ python -m pip install numpy Pillow matplotlib openpyxl PyYAML
 # Cài torch và torchvision tương thích theo hướng dẫn chính thức của PyTorch.
 ```
 
-## Ảnh kiểm thử và dữ liệu huấn luyện
+## Dữ liệu
 
-Thư mục `images/` trong workspace hiện chứa ảnh kiểm thử dùng cho suy luận, không phải tập ảnh huấn luyện. `test/` và `test_merged/` là nơi lưu ảnh/kết quả thử nghiệm. Các thư mục này được giữ lại khi đưa toàn bộ dự án lên Git. Hãy chọn repository private nếu ảnh biển số chưa phù hợp để công khai.
-
-Khi huấn luyện, chuẩn bị annotation và ảnh huấn luyện riêng. Không đưa ảnh, nhãn, checkpoint hoặc dữ liệu khách hàng lên repository công khai nếu chưa có quyền chia sẻ.
+Mô hình được phát triển với tập dữ liệu dự án khoảng 17.000 ảnh. Repository chứa một số ảnh demo kiểm thử để minh họa inference; không chứa toàn bộ dataset huấn luyện. Khi chạy huấn luyện, chuẩn bị annotation JSON và đường dẫn ảnh riêng theo định dạng bên dưới.
 
 `train.py` nhận annotation JSON dạng danh sách. Mỗi mẫu có đường dẫn ảnh, hộp `[x1, y1, x2, y2]` và ID lớp tương ứng:
 
@@ -142,4 +152,3 @@ python convert_yolo_dataset_json.py --help
 python merge_ocr_supplement.py --help
 python rename_by_yolo_labels.py --help
 ```
-
