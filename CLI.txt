@@ -1,0 +1,146 @@
+nohup python train.py \
+  --annotations /home/quanpm/projects/SCRFD/chara/annotations/train.json \
+  --val-annotations /home/quanpm/projects/SCRFD/chara/annotations/val.json \
+  --image-root /mnt/f/JacksonTran/CamAI/Data/OCR \
+  --output-dir /mnt/f/QuanPM/weights_chara \
+  --size 640 \
+  --epochs 400 \
+  --batch-size 4 \
+  --eval-batch-size 4 \
+  --eval-max-images 0 \
+  --eval-interval 5 \
+  --lr 0.001 \
+  --workers 4 \
+  > chara.log 2>&1 &
+
+
+  python infer.py \
+  --image /home/quanpm/projects/SCRFD/chara/images/89A07379.png \
+  --checkpoint /mnt/f/QuanPM/weights_charaft/best.pt \
+  --output-dir /home/quanpm/projects/SCRFD/chara/test \
+  --score 0.4
+
+  python inferd.py \
+  --input-dir /home/quanpm/projects/SCRFD/chara/images \
+  --output-dir /home/quanpm/projects/SCRFD/charab/testd \
+  --checkpoint /mnt/f/QuanPM/weights_merged_rol/best.pt \
+  --size 640 \
+  --score 0.25 \
+  --nms 0.1 \
+  --overlap 0.3 \
+  > ./test_infer.log 2>&1 &
+
+  python inferd.py \
+  --input-dir /home/quanpm/projects/SCRFD/chara/images \
+  --output-dir /home/quanpm/projects/SCRFD/chara/test_merged \
+  --checkpoint /mnt/f/QuanPM/weights_y11ft/best.pt \
+  --size 640 \
+  --score 0.25 \
+  --nms 0.1 \
+  --overlap 0.50 \
+  --disable-stride32 \
+  > ./test_infer.log 2>&1 &
+
+python down.py \
+  --input-root /mnt/f/JacksonTran/CamAI/Data/OCR \
+  --output-root /mnt/f/JacksonTran/CamAI/Data/OCR_x0.1 \
+  --annotations /home/quanpm/projects/SCRFD/chara/annotations/train.json /home/quanpm/projects/SCRFD/chara/annotations/val.json \
+  --output-annotations ./annotations_x0.1 \
+  --scale 0.1
+
+  nohup python train.py \
+  --annotations /home/quanpm/projects/SCRFD/chara/annotations_x0.1/train.json \
+  --val-annotations /home/quanpm/projects/SCRFD/chara/annotations_x0.1/val.json \
+  --image-root /mnt/f/JacksonTran/CamAI/Data/OCR_x0.1 \
+  --output-dir /mnt/f/QuanPM/weights_charaft \
+  --size 640 \
+  --epochs 100 \
+  --batch-size 8 \
+  --eval-batch-size 8 \
+  --eval-max-images 0 \
+  --eval-interval 5 \
+  --lr 0.0005 \
+  --workers 4 \
+  > trainft.log 2>&1 &
+
+
+  mkdir -p ./runs/mobilenetv4
+
+nohup python train.py \
+  --backbone v4 \
+  --annotations ./annotations/train.json \
+  --val-annotations ./annotations/val.json \
+  --image-root /mnt/f/JacksonTran/CamAI/Data/OCR \
+  --output-dir ./runs/mobilenetv4 \
+  --size 640 \
+  --epochs 300 \
+  --batch-size 4 \
+  --eval-batch-size 4 \
+  --eval-max-images 0 \
+  --eval-interval 5 \
+  --lr 0.0025 \
+  --workers 4 \
+  > ./runs/mobilenetv4/train.log 2>&1 &
+
+  mkdir -p ./runs/mobilenetv4_medium
+
+nohup python train.py \
+  --backbone v4_medium \
+  --annotations ./annotations/train.json \
+  --val-annotations ./annotations/val.json \
+  --image-root /mnt/f/JacksonTran/CamAI/Data/OCR \
+  --output-dir ./runs/mobilenetv4_medium \
+  --size 640 \
+  --epochs 300 \
+  --batch-size 4 \
+  --eval-batch-size 8 \
+  --eval-max-images 0 \
+  --eval-interval 5 \
+  --lr 0.0025 \
+  --workers 4 \
+  > ./runs/mobilenetv4_medium/train.log 2>&1 &
+
+  nohup python train.py \
+  --annotations /mnt/f/QuanPM/databienso/merged_annotations/train.json \
+  --val-annotations /mnt/f/QuanPM/databienso/merged_annotations/val.json \
+  --output-dir /mnt/f/QuanPM/weights_merged_rol \
+  --size 640 \
+  --epochs 300 \
+  --batch-size 8 \
+  --eval-batch-size 16 \
+  --eval-max-images 0 \
+  --eval-interval 5 \
+  --lr 0.0025 \
+  --workers 4 \
+  --device cuda \
+  > /mnt/f/QuanPM/weights_merged_rol/train.log 2>&1 &
+
+  python infer.py \
+  --image /home/quanpm/projects/SCRFD/chara/images/1.jpg \
+  --checkpoint /mnt/f/QuanPM/weights_merged2/best.pt \
+  --output-dir /home/quanpm/projects/SCRFD/chara/test_merged \
+  --score 0.35
+
+
+  nohup python train.py \
+  --annotations /mnt/f/QuanPM/databienso/y11_annotations/train.json \
+  --val-annotations /mnt/f/QuanPM/databienso/y11_annotations/val.json \
+  --output-dir /mnt/f/QuanPM/weights_y11ft2 \
+  --epochs 200 \
+  --batch-size 8 \
+  --eval-batch-size 16 \
+  --lr 0.0001 \
+  --workers 4 \
+  --device cuda \
+  > /mnt/f/QuanPM/weights_y11ft2/train.log 2>&1 &
+
+
+python infer_report_excel.py \
+  --input-dir /home/quanpm/projects/SCRFD/chara/images \
+  --checkpoint /mnt/f/QuanPM/weights_y11ft3/best.pt \
+  --output-xlsx /mnt/f/QuanPM/weights_y11ft3/inference_report.xlsx \
+  --annotated-dir /mnt/f/QuanPM/weights_y11ft3/annotated \
+  --score 0.35 \
+  --nms 0.45 \
+  --overlap 0.50 \
+  --device cuda

@@ -1,0 +1,180 @@
+# SCRFD OCR biển số xe
+
+Dự án huấn luyện và chạy mô hình phát hiện từng ký tự trên biển số xe. Mô hình phân loại 36 lớp: chữ số `0–9` và chữ in hoa `A–Z`; các hộp ký tự được ghép thành chuỗi biển số sau bước phát hiện.
+
+## Chức năng
+
+- Huấn luyện detector với backbone MobileNet, feature pyramid và các đầu phát hiện ở stride 4, 8, 16, 32.
+- Đọc annotation JSON, áp dụng letterbox và augmentation khi huấn luyện.
+- Chạy suy luận cho một ảnh hoặc một thư mục ảnh; có thể xuất ảnh đã vẽ kết quả hoặc báo cáo Excel.
+- Chuyển đổi annotation YOLO và gộp dữ liệu OCR bổ sung.
+
+## Cấu trúc mã nguồn
+
+| Tệp | Mục đích |
+| --- | --- |
+| `main.py` | Định nghĩa backbone, detection head, model và tiện ích phát hiện. |
+| `train.py` | Huấn luyện và đánh giá detector. |
+| `dataset.py` | Đọc annotation, tiền xử lý ảnh và augmentation. |
+| `assigner.py`, `losses.py` | Gán nhãn cho điểm phát hiện và tính loss. |
+| `process.py` | Suy luận một ảnh, giải mã ký tự và ghi ảnh kết quả. |
+| `inferd.py` | Suy luận theo thư mục ảnh. |
+| `infer_report_excel.py` | Suy luận và xuất báo cáo `.xlsx`. |
+| `infer.py` | Công cụ xem đóng góp dự đoán theo từng stride. |
+| `yolotojson.py`, `convert_yolo_dataset_json.py`, `merge_ocr_supplement.py` | Công cụ chuyển đổi/gộp dữ liệu. |
+| `rename_by_yolo_labels.py` | Tiện ích đổi tên ảnh theo nhãn YOLO. |
+
+## Yêu cầu
+
+- Python 3.10 trở lên (chưa xác định phiên bản tối thiểu chính thức).
+- PyTorch và torchvision có phiên bản tương thích với nhau. Chọn bản CPU/CUDA phù hợp với máy tại trang cài đặt chính thức của PyTorch.
+- Các thư viện Python: `numpy`, `Pillow`, `matplotlib`; `openpyxl` để xuất Excel; `PyYAML` cho một số tiện ích dữ liệu.
+
+Tạo môi trường ảo và cài các thư viện:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate       # macOS/Linux
+# .venv\Scripts\activate      # Windows PowerShell
+
+python -m pip install --upgrade pip
+python -m pip install numpy Pillow matplotlib openpyxl PyYAML
+# Cài torch và torchvision tương thích theo hướng dẫn chính thức của PyTorch.
+```
+
+## Ảnh kiểm thử và dữ liệu huấn luyện
+
+Thư mục `images/` trong workspace hiện chứa ảnh kiểm thử dùng cho suy luận, không phải tập ảnh huấn luyện. `test/` và `test_merged/` là nơi lưu ảnh/kết quả thử nghiệm. Các thư mục này được giữ lại khi đưa toàn bộ dự án lên Git. Hãy chọn repository private nếu ảnh biển số chưa phù hợp để công khai.
+
+Khi huấn luyện, chuẩn bị annotation và ảnh huấn luyện riêng. Không đưa ảnh, nhãn, checkpoint hoặc dữ liệu khách hàng lên repository công khai nếu chưa có quyền chia sẻ.
+
+`train.py` nhận annotation JSON dạng danh sách. Mỗi mẫu có đường dẫn ảnh, hộp `[x1, y1, x2, y2]` và ID lớp tương ứng:
+
+```json
+[
+  {
+    "image": "images/sample.jpg",
+    "boxes": [[10, 20, 30, 60]],
+    "labels": [10]
+  }
+]
+```
+
+ID lớp là `0–9` cho chữ số và `10–35` cho `A–Z`. Đường dẫn tương đối được nối với `--image-root`. Có thể cung cấp tập validation riêng bằng `--val-annotations`.
+
+## Huấn luyện
+
+```bash
+python train.py \
+  --annotations /path/to/train.json \
+  --val-annotations /path/to/val.json \
+  --image-root /path/to/dataset \
+  --output-dir runs/traffic \
+  --size 640 \
+  --epochs 100 \
+  --batch-size 8 \
+  --device cuda
+```
+
+Nếu không có CUDA, bỏ `--device cuda` để chương trình tự chọn thiết bị. Xem toàn bộ tùy chọn bằng `python train.py --help`. Checkpoint và log được ghi vào thư mục output.
+
+## Suy luận
+
+Chạy với một ảnh và checkpoint đã huấn luyện:
+
+```bash
+python process.py /path/to/image.jpg \
+  --checkpoint /path/to/best.pt \
+  --output traffic_result.jpg
+```
+
+Chạy trên một thư mục:
+
+```bash
+python inferd.py \
+  --input-dir /path/to/images \
+  --output-dir results \
+  --checkpoint /path/to/best.pt
+```
+
+Xuất báo cáo Excel:
+
+```bash
+python infer_report_excel.py \
+  --input-dir /path/to/images \
+  --checkpoint /path/to/best.pt \
+  --output-xlsx inference_report.xlsx
+```
+
+## Công cụ dữ liệu
+
+Các script chuyển đổi dữ liệu nhận đường dẫn đầu vào/đầu ra qua tham số dòng lệnh. Xem cách dùng cụ thể trước khi chạy:
+
+```bash
+python yolotojson.py --help
+python convert_yolo_dataset_json.py --help
+python merge_ocr_supplement.py --help
+python rename_by_yolo_labels.py --help
+```
+
+Một số script có thể ghi hoặc đổi tên tệp trong dataset; hãy sao lưu dữ liệu trước khi áp dụng thao tác lên dữ liệu thật.
+
+## Đưa dự án lên Git
+
+1. Tạo repository mới trên GitHub/GitLab, chọn **private** nếu mã hoặc dữ liệu chưa sẵn sàng công khai. Không chọn tạo README nếu README này đã có trong thư mục.
+2. Trong thư mục dự án, xem các tệp sẽ được đưa vào trước khi commit:
+
+   ```bash
+   git init -b main
+   git status --short
+   ```
+
+3. Thêm toàn bộ nội dung dự án và xem kỹ danh sách trước khi commit:
+
+   ```bash
+   git add -A
+   git diff --cached --stat
+   git diff --cached
+   git commit -m "chore: add project sources and test assets"
+   ```
+
+4. Kết nối remote và đẩy nhánh chính lần đầu (thay URL bằng URL repository của bạn):
+
+   ```bash
+   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+   git push -u origin main
+   ```
+
+### Quy ước branch và thay đổi
+
+- `main`: phiên bản ổn định, chỉ nhận thay đổi đã xem xét.
+- `feature/<mo-ta>`: tính năng mới, ví dụ `feature/excel-report`.
+- `fix/<mo-ta>`: sửa lỗi, ví dụ `fix/plate-decoding`.
+- `docs/<mo-ta>`: tài liệu, ví dụ `docs/update-usage`.
+
+Mỗi thay đổi nên ở một branch riêng, commit nhỏ với tiền tố `feat:`, `fix:`, `docs:`, `refactor:` hoặc `chore:`, sau đó push branch và mở Pull Request/Merge Request vào `main`:
+
+```bash
+git switch -c feature/excel-report
+# chỉnh sửa mã nguồn
+git status --short
+git add path/to/changed_file.py
+git diff --cached
+git commit -m "feat: add Excel report option"
+git push -u origin feature/excel-report
+```
+
+Sau khi hợp nhất Pull Request:
+
+```bash
+git switch main
+git pull --ff-only
+git branch -d feature/excel-report
+```
+
+`.gitignore` giữ lại các quy tắc bỏ qua môi trường ảo, cache Python, file editor và `.env`; ảnh kiểm thử, `train.txt`, checkpoint và output hiện có đều được đưa vào commit. Không đưa token hoặc khóa truy cập vào file khác trong dự án. Nếu lỡ đưa secret lên remote, thu hồi/thay secret ngay; xóa file ở commit mới không xóa nó khỏi lịch sử Git.
+
+## Trạng thái và giới hạn
+
+Repository hiện chưa khai báo bộ test tự động, tệp khóa dependency hoặc cấu hình đóng gói. Cần tạo các tệp này khi chốt môi trường triển khai để việc cài đặt có thể tái lập chính xác.
+
