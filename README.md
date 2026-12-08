@@ -143,64 +143,7 @@ python merge_ocr_supplement.py --help
 python rename_by_yolo_labels.py --help
 ```
 
-Một số script có thể ghi hoặc đổi tên tệp trong dataset; hãy sao lưu dữ liệu trước khi áp dụng thao tác lên dữ liệu thật.
 
-## Đưa dự án lên Git
-
-1. Tạo repository mới trên GitHub/GitLab, chọn **private** nếu mã hoặc dữ liệu chưa sẵn sàng công khai. Không chọn tạo README nếu README này đã có trong thư mục.
-2. Trong thư mục dự án, xem các tệp sẽ được đưa vào trước khi commit:
-
-   ```bash
-   git init -b main
-   git status --short
-   ```
-
-3. Thêm toàn bộ nội dung dự án và xem kỹ danh sách trước khi commit:
-
-   ```bash
-   git add -A
-   git diff --cached --stat
-   git diff --cached
-   git commit -m "chore: add project sources and test assets"
-   ```
-
-4. Kết nối remote và đẩy nhánh chính lần đầu (thay URL bằng URL repository của bạn):
-
-   ```bash
-   git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-   git push -u origin main
-   ```
-
-### Quy ước branch và thay đổi
-
-- `main`: phiên bản ổn định, chỉ nhận thay đổi đã xem xét.
-- `feature/<mo-ta>`: tính năng mới, ví dụ `feature/excel-report`.
-- `fix/<mo-ta>`: sửa lỗi, ví dụ `fix/plate-decoding`.
-- `docs/<mo-ta>`: tài liệu, ví dụ `docs/update-usage`.
-
-Mỗi thay đổi nên ở một branch riêng, commit nhỏ với tiền tố `feat:`, `fix:`, `docs:`, `refactor:` hoặc `chore:`, sau đó push branch và mở Pull Request/Merge Request vào `main`:
-
-```bash
-git switch -c feature/excel-report
-# chỉnh sửa mã nguồn
-git status --short
-git add path/to/changed_file.py
-git diff --cached
-git commit -m "feat: add Excel report option"
-git push -u origin feature/excel-report
-```
-
-Sau khi hợp nhất Pull Request:
-
-```bash
-git switch main
-git pull --ff-only
-git branch -d feature/excel-report
-```
-
-`.gitignore` giữ lại các quy tắc bỏ qua môi trường ảo, cache Python, file editor và `.env`; ảnh kiểm thử, `train.txt`, checkpoint và output hiện có đều được đưa vào commit. Không đưa token hoặc khóa truy cập vào file khác trong dự án. Nếu lỡ đưa secret lên remote, thu hồi/thay secret ngay; xóa file ở commit mới không xóa nó khỏi lịch sử Git.
-
-## Trạng thái và giới hạn
 
 Repository hiện chưa khai báo bộ test tự động, tệp khóa dependency hoặc cấu hình đóng gói. Cần tạo các tệp này khi chốt môi trường triển khai để việc cài đặt có thể tái lập chính xác.
 
