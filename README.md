@@ -106,6 +106,32 @@ python infer_report_excel.py \
   --output-xlsx inference_report.xlsx
 ```
 
+## C++ inference scaffold với ONNX Runtime
+
+`onnx_infer.cpp` là khung inference C++ cho giai đoạn triển khai. Hiện tại file này đọc ảnh, tiền xử lý grayscale + letterbox giống `process.py`, gọi ONNX Runtime và in tên/kích thước các tensor đầu ra. Nó chưa giải mã box/ký tự, chưa chạy NMS và chưa vẽ kết quả.
+
+Chưa có file ONNX trong repository; hiện mới có checkpoint PyTorch `weight/best.pt`. Sau này cần export model sang ONNX, kiểm tra thứ tự và shape của output, rồi mới hoàn thiện bước decode/NMS trong C++.
+
+Yêu cầu build: C++17, OpenCV development files và ONNX Runtime C++ SDK. Trên Linux/macOS với `pkg-config` cho OpenCV, có thể build như sau sau khi tải/cài ONNX Runtime:
+
+```bash
+export ONNXRUNTIME_ROOT=/path/to/onnxruntime
+g++ -std=c++17 onnx_infer.cpp -o onnx_infer \
+  -I"${ONNXRUNTIME_ROOT}/include" \
+  -L"${ONNXRUNTIME_ROOT}/lib" \
+  -Wl,-rpath,"${ONNXRUNTIME_ROOT}/lib" \
+  $(pkg-config --cflags --libs opencv4) \
+  -lonnxruntime
+```
+
+Khi đã có model ONNX:
+
+```bash
+./onnx_infer /path/to/model.onnx /path/to/image.jpg 640
+```
+
+Lệnh hiện chỉ kiểm tra session và in raw output để làm rõ interface của model đã export; chưa tạo ra dự đoán dạng biển số.
+
 ## Công cụ dữ liệu
 
 Các script chuyển đổi dữ liệu nhận đường dẫn đầu vào/đầu ra qua tham số dòng lệnh. Xem cách dùng cụ thể trước khi chạy:
