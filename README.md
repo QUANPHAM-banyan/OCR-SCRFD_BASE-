@@ -26,7 +26,7 @@ Dự án huấn luyện và chạy mô hình phát hiện từng ký tự trên 
 
 ## Yêu cầu
 
-- Python 3.10 trở lên (chưa xác định phiên bản tối thiểu chính thức).
+- Python 3.10 trở lên.
 - PyTorch và torchvision có phiên bản tương thích với nhau. Chọn bản CPU/CUDA phù hợp với máy tại trang cài đặt chính thức của PyTorch.
 - Các thư viện Python: `numpy`, `Pillow`, `matplotlib`; `openpyxl` để xuất Excel; `PyYAML` cho một số tiện ích dữ liệu.
 
@@ -143,8 +143,3 @@ python merge_ocr_supplement.py --help
 python rename_by_yolo_labels.py --help
 ```
 
-
-
-Repository hiện chưa khai báo bộ test tự động, tệp khóa dependency hoặc cấu hình đóng gói. Cần tạo các tệp này khi chốt môi trường triển khai để việc cài đặt có thể tái lập chính xác.
-
-# OCR-SCRFD_BASE-
