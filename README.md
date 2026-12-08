@@ -9,10 +9,10 @@ Mô hình phát hiện từng ký tự trên biển số với 36 lớp (`0–9`
 | Hạng mục | Kết quả |
 | --- | --- |
 | Quy mô dữ liệu dự án | Khoảng 17.000 ảnh |
-| mAP@IoU 0.50 | 0.99 |
-| mAP@IoU 0.95 | 0.87 (cao nhất ghi nhận) |
+| mAP@0.50:0.95 | 0.87 (cao nhất ghi nhận) |
+| mAP@0.50 | 0.99 |
 
-Các chỉ số trên là kết quả cao nhất ghi nhận trong quá trình đánh giá; tập train/validation/test và cấu hình đánh giá cụ thể không được công bố trong repository này. Thư mục `images/` chứa ảnh demo kiểm thử, không phải toàn bộ tập dữ liệu 17.000 ảnh.
+`mAP@0.50:0.95` là trung bình AP trên các ngưỡng IoU từ 0.50 đến 0.95. Đây là kết quả cao nhất ghi nhận trong quá trình đánh giá; tập train/validation/test và cấu hình đánh giá cụ thể không được công bố trong repository này. Thư mục `images/` chứa ảnh demo kiểm thử, không phải toàn bộ tập dữ liệu 17.000 ảnh.
 
 ## Chức năng
 
